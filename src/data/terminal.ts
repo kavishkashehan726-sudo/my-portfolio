@@ -34,6 +34,6 @@ export const terminal = {
   ],
   otherIntro: "Pick a question:",
   again: "Another question? (y/n)",
-  goodbye: ["Thanks for stopping by. Goodbye!", "Session closed."],
+  goodbye: ["Goodbye then. I'll catch up with you later.", "Session closed."],
   notFound: (cmd: string) => `command not found: ${cmd}. Type a number from the list, or "exit" to leave.`,
 } as const;
