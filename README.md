@@ -11,6 +11,7 @@ Personal portfolio of **Shehan Kavishka**, full-stack engineer from Hikkaduwa, S
 - [Next.js](https://nextjs.org) (App Router, static export) and TypeScript
 - Tailwind CSS v4, with light and dark themes via `next-themes`
 - GSAP for the intro sequence, Motion for page transitions and reveals
+- Three.js with React Three Fiber for the interactive 3D portrait
 - Lenis smooth scrolling
 - HTML canvas and a small hand-written physics engine for the bug hunt game
 - GitHub Pages, deployed by GitHub Actions on every push to `main`
