@@ -14,6 +14,8 @@ const REST_AFTER = 4;
 const FOV = 22;
 const HALF_HEIGHT = 0.5;
 const EYE_LINE = 0.49;
+/** The avatar starts half turned away and swings round once the intro hands over. */
+const ENTRY_YAW = -0.55;
 
 /** Shared with the wrapper, which writes the input; the scene reads it every frame. */
 export type AvatarControls = {
@@ -21,6 +23,8 @@ export type AvatarControls = {
   pitch: number;
   dragging: boolean;
   smiling: boolean;
+  /** False while the intro still covers the page. */
+  entered: boolean;
   /** Restarts the on-demand render loop after an input change. */
   wake: () => void;
 };
@@ -86,8 +90,9 @@ function Avatar({ controls, onReady }: SceneProps) {
       c.pitch = 0;
     }
 
+    const yaw = c.entered || calm ? c.yaw : ENTRY_YAW;
     const turn = calm ? 1000 : c.dragging ? 18 : 5;
-    g.rotation.y = MathUtils.damp(g.rotation.y, c.yaw, turn, dt);
+    g.rotation.y = MathUtils.damp(g.rotation.y, yaw, turn, dt);
     g.rotation.x = MathUtils.damp(g.rotation.x, c.pitch, turn, dt);
 
     const target = c.smiling ? 1 : 0;
@@ -104,12 +109,12 @@ function Avatar({ controls, onReady }: SceneProps) {
     }
 
     const turned = Math.abs(c.yaw) > 0.001 || Math.abs(c.pitch) > 0.001;
-    const moving = Math.abs(g.rotation.y - c.yaw) + Math.abs(g.rotation.x - c.pitch) > 0.0005;
+    const moving = Math.abs(g.rotation.y - yaw) + Math.abs(g.rotation.x - c.pitch) > 0.0005;
     if (moving || smile.current !== target || (turned && !c.dragging)) invalidate();
   });
 
   return (
-    <group ref={group} rotation={[0, calm ? 0 : -0.55, 0]}>
+    <group ref={group} rotation={[0, calm ? 0 : ENTRY_YAW, 0]}>
       <primitive object={scene} />
     </group>
   );

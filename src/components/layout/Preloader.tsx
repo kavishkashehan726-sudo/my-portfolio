@@ -22,6 +22,8 @@ const outer: Planet[] = [
 ];
 
 const MIN_MS = 2400;
+/** Longest extra wait for page content (the hero's 3D portrait) once the minimum time is up. */
+const MAX_HOLD_MS = 4000;
 
 function Ring({ icons, radius, duration, reverse }: { icons: Planet[]; radius: number; duration: number; reverse?: boolean }) {
   return (
@@ -56,7 +58,7 @@ function Ring({ icons, radius, duration, reverse }: { icons: Planet[]; radius: n
 
 /** Opening sequence: waving avatar with the tech stack in orbit, then the icons scatter and the page is revealed. */
 export function Preloader() {
-  const { finish } = useIntro();
+  const { finish, holds } = useIntro();
   const lenis = useLenis();
   const root = useRef<HTMLDivElement>(null);
   const [gone, setGone] = useState(false);
@@ -75,13 +77,8 @@ export function Preloader() {
 
     const ready = Promise.all([
       document.fonts?.ready ?? Promise.resolve(),
-      new Promise<void>((res) => {
-        const img = new Image();
-        img.onload = img.onerror = () => res();
-        img.src = asset("/images/hero-portrait.webp");
-      }),
       new Promise((res) => setTimeout(res, calm ? 300 : MIN_MS)),
-    ]);
+    ]).then(() => Promise.race([Promise.all(holds.current), new Promise((res) => setTimeout(res, MAX_HOLD_MS))]));
 
     const count = gsap.to(counter, {
       v: 92, duration: calm ? 0.3 : MIN_MS / 1000, ease: "power2.out",
@@ -89,7 +86,9 @@ export function Preloader() {
     });
 
     let tl: gsap.core.Timeline | undefined;
+    let cancelled = false;
     ready.then(() => {
+      if (cancelled) return;
       count.kill();
       tl = gsap.timeline({ onComplete: () => setGone(true) });
       tl.to(counter, { v: 100, duration: 0.3, onUpdate: () => setPct(Math.round(counter.v)) });
@@ -108,6 +107,7 @@ export function Preloader() {
     });
 
     return () => {
+      cancelled = true;
       count.kill();
       tl?.kill();
     };

@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useIntro } from "@/components/providers/IntroProvider";
 import { profile } from "@/data/profile";
 import { asset } from "@/lib/asset";
 import type { AvatarControls } from "./AvatarScene";
@@ -12,7 +13,7 @@ const TAP_PX = 8;
 const TAP_SMILE_MS = 2200;
 const KEY_TURN = 0.35;
 
-/** Any failure in the 3D view (no WebGL, model missing, lost context) leaves the illustration in place. */
+/** Any failure in the 3D view (no WebGL, model missing, lost context) falls back to the still picture. */
 class Quiet extends Component<{ children: ReactNode; onFail: () => void }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() {
@@ -38,23 +39,34 @@ function hasWebGL() {
 
 /**
  * The hero portrait: a 3D avatar that turns when dragged and smiles on hover or tap.
- * The illustration sizes the box, shows while the model loads and stays if it can't.
+ * It loads behind the intro, which waits for it. Without WebGL or the model, a still of the avatar shows instead.
  */
 export function HeroPortrait({ start }: { start: boolean }) {
-  const [status, setStatus] = useState<"image" | "loading" | "ready">("image");
-  const controls = useRef<AvatarControls>({ yaw: 0, pitch: 0, dragging: false, smiling: false, wake: () => {} });
+  const [status, setStatus] = useState<"idle" | "loading" | "ready" | "still">("idle");
+  const controls = useRef<AvatarControls>({ yaw: 0, pitch: 0, dragging: false, smiling: false, entered: false, wake: () => {} });
   const drag = useRef<{ id: number; x: number; y: number; travel: number } | null>(null);
   const tapTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const settle = useRef(() => {});
+  const { hold } = useIntro();
   const live = status === "ready";
 
-  // The model waits for the intro, so it never competes with the first paint.
+  // Effects run after the first paint, so the intro is already on screen when the download starts.
   useEffect(() => {
-    if (start && hasWebGL()) setStatus("loading");
+    hold(new Promise<void>((resolve) => (settle.current = resolve)));
+    setStatus(hasWebGL() ? "loading" : "still");
+    return () => settle.current();
+  }, [hold]);
+  useEffect(() => {
+    if (status === "ready" || status === "still") settle.current();
+  }, [status]);
+  useEffect(() => {
+    controls.current.entered = start;
+    controls.current.wake();
   }, [start]);
   useEffect(() => () => clearTimeout(tapTimer.current), []);
 
   const ready = useCallback(() => setStatus("ready"), []);
-  const fail = useCallback(() => setStatus("image"), []);
+  const fail = useCallback(() => setStatus("still"), []);
 
   const smile = (on: boolean) => {
     clearTimeout(tapTimer.current);
@@ -116,25 +128,33 @@ export function HeroPortrait({ start }: { start: boolean }) {
         },
       })}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={asset("/images/hero-portrait.webp")}
-        alt={live ? "" : `Illustrated portrait of ${profile.name}`}
+      {/* Sizes the box like a picture would; the avatar is laid over it. */}
+      <svg
+        aria-hidden
+        viewBox="0 0 1024 982"
         width={1024}
         height={982}
-        draggable={false}
-        className={`portrait-mask h-auto max-h-[62svh] w-auto max-w-full object-contain object-bottom drop-shadow-[0_30px_60px_rgba(0,0,0,.35)] transition-opacity duration-700 sm:max-h-[70svh] lg:max-h-[86svh] ${live ? "opacity-0" : ""}`}
+        className="h-auto max-h-[62svh] w-auto max-w-full sm:max-h-[70svh] lg:max-h-[86svh]"
       />
-      {status !== "image" && (
-        <div
-          aria-hidden
-          className={`portrait-mask pointer-events-none absolute -inset-x-[7%] -top-[14%] bottom-0 transition-opacity duration-700 ${live ? "" : "opacity-0"}`}
-        >
-          <Quiet onFail={fail}>
-            <AvatarScene controls={controls} onReady={ready} onFail={fail} />
-          </Quiet>
-        </div>
-      )}
+      <div
+        className={`portrait-mask pointer-events-none absolute -inset-x-[7%] -top-[14%] bottom-0 transition-opacity duration-700 ${live || status === "still" ? "" : "opacity-0"}`}
+      >
+        {status === "still" ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={asset("/images/hero-avatar.webp")}
+            alt={`3D portrait of ${profile.name}`}
+            draggable={false}
+            className="h-full w-full object-contain object-bottom"
+          />
+        ) : (
+          status !== "idle" && (
+            <Quiet onFail={fail}>
+              <AvatarScene controls={controls} onReady={ready} onFail={fail} />
+            </Quiet>
+          )
+        )}
+      </div>
     </div>
   );
 }
