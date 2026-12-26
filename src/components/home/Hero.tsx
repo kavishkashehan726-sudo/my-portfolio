@@ -3,11 +3,11 @@
 import { motion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 import { profile } from "@/data/profile";
-import { asset } from "@/lib/asset";
 import { useIntro } from "@/components/providers/IntroProvider";
 import { Constellation } from "./Constellation";
 import { LuArrowRight, LuHand } from "react-icons/lu";
 import { TransitionLink } from "@/components/ui/TransitionLink";
+import { HeroPortrait } from "./HeroPortrait";
 import { ProjectsBadge } from "./ProjectsBadge";
 import { TypingLine } from "./TypingLine";
 
@@ -154,17 +154,15 @@ export function Hero() {
               <Rings />
             </div>
           </motion.div>
-          <motion.img
-            src={asset("/images/hero-portrait.webp")}
-            alt={`Illustrated portrait of ${profile.name}`}
-            width={1024}
-            height={982}
+          <motion.div
             style={{ y: portraitY }}
-            className="portrait-mask relative z-[1] h-auto max-h-[62svh] w-auto max-w-full object-contain object-bottom drop-shadow-[0_30px_60px_rgba(0,0,0,.35)] sm:max-h-[70svh] lg:max-h-[86svh]"
+            className="relative z-[1]"
             initial={{ opacity: 0, scale: 1.08, filter: "blur(12px)" }}
-            animate={done ? { opacity: 1, scale: 1, filter: "blur(0px)" } : undefined}
+            animate={done ? { opacity: 1, scale: 1, filter: "blur(0px)", transitionEnd: { filter: "none" } } : undefined}
             transition={{ duration: 1.3, ease }}
-          />
+          >
+            <HeroPortrait start={done} />
+          </motion.div>
         </div>
       </div>
     </section>
