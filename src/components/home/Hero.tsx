@@ -3,9 +3,11 @@
 import { motion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 import { profile } from "@/data/profile";
-import { asset } from "@/lib/asset";
 import { useIntro } from "@/components/providers/IntroProvider";
 import { Constellation } from "./Constellation";
+import { LuArrowRight, LuHand } from "react-icons/lu";
+import { TransitionLink } from "@/components/ui/TransitionLink";
+import { HeroPortrait } from "./HeroPortrait";
 import { ProjectsBadge } from "./ProjectsBadge";
 import { TypingLine } from "./TypingLine";
 
@@ -22,6 +24,19 @@ function Line({ children, i, show }: { children: React.ReactNode; i: number; sho
       >
         {children}
       </motion.span>
+    </span>
+  );
+}
+
+/** A line-drawn hand in a soft red ring that waves now and then, with motion lines beside it. */
+function WavingHand() {
+  return (
+    <span aria-hidden className="relative inline-grid h-10 w-10 place-items-center rounded-full border border-accent/30 bg-accent/10 text-accent">
+      <LuHand size={19} strokeWidth={2.1} className="hand-wave" />
+      <svg viewBox="0 0 16 16" className="hand-lines absolute -right-2 -top-2 h-4 w-4 text-accent" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+        <path d="M8.5 4 A6 6 0 0 1 12 8" />
+        <path d="M9.5 1 A9.5 9.5 0 0 1 15 7" />
+      </svg>
     </span>
   );
 }
@@ -58,35 +73,70 @@ export function Hero() {
       <div className="mx-auto grid w-full max-w-[1400px] flex-1 grid-cols-1 px-5 pt-24 sm:px-10 lg:grid-cols-[1.05fr_1fr] lg:px-16 lg:pt-0">
         {/* Copy */}
         <motion.div style={{ y: textY }} className="relative z-10 flex flex-col justify-center lg:py-32">
-          <motion.div
-            className="mb-6"
+          <motion.p
+            className="flex items-center gap-2.5 font-mono text-sm text-ink-2 sm:text-base"
             initial={{ opacity: 0, x: -12 }}
             animate={done ? { opacity: 1, x: 0 } : undefined}
             transition={{ duration: 0.8, ease }}
           >
-            <TypingLine lines={profile.taglines} start={done} />
-          </motion.div>
-          <h1 className="font-display text-[2.3rem] font-semibold leading-[1.1] tracking-tight text-ink sm:text-[3.2rem] lg:text-[2.75rem] xl:text-[3.5rem] 2xl:text-[4rem]">
-            <Line i={0} show={done}>Building the Systems</Line>
-            <Line i={1} show={done}>
-              Businesses <span className="whitespace-nowrap text-accent">Run On</span>
+            <WavingHand />
+            Hi, I&rsquo;m
+          </motion.p>
+          <h1 className="mt-3 font-display text-[2.6rem] font-semibold leading-[1.05] tracking-tight text-ink sm:text-[3.6rem] lg:text-[3.3rem] xl:text-[4.1rem] 2xl:text-[4.6rem]">
+            <Line i={0} show={done}>
+              {profile.name}
+              <span className="text-accent">.</span>
             </Line>
           </h1>
-          <motion.p
-            className="mt-7 max-w-[34rem] text-base leading-relaxed text-ink-2 sm:text-[1.05rem]"
+          <motion.div
+            className="mt-4"
+            initial={{ opacity: 0, x: -12 }}
+            animate={done ? { opacity: 1, x: 0 } : undefined}
+            transition={{ duration: 0.8, delay: 0.35, ease }}
+          >
+            <TypingLine lines={profile.taglines} start={done} />
+          </motion.div>
+          <motion.div
+            className="mt-7 max-w-[36rem] space-y-4 text-base leading-relaxed text-ink-2 sm:text-[1.05rem]"
             initial={{ opacity: 0, y: 16 }}
             animate={done ? { opacity: 1, y: 0 } : undefined}
-            transition={{ duration: 0.9, delay: 0.55, ease }}
+            transition={{ duration: 0.9, delay: 0.5, ease }}
           >
-            {profile.intro}
-          </motion.p>
+            <p>
+              I&rsquo;m a software engineer at {profile.company.name} and a BSE (Hons) undergraduate at The Open University of Sri
+              Lanka. I like owning a product end to end: designing the screens, writing the backend, and setting up the server it
+              runs on.
+            </p>
+            <p>
+              For the past year and a half I&rsquo;ve been building{" "}
+              <span className="font-medium text-ink">
+                the systems businesses <span className="whitespace-nowrap text-accent">run on</span>
+              </span>{" "}
+              (POS and ERP tills, distribution and credit control, learning platforms and multi-tenant SaaS), and more than 15 of
+              them are live today.
+            </p>
+          </motion.div>
           <motion.div
-            className="mt-8 sm:mt-10 lg:mt-16"
-            initial={{ opacity: 0, scale: 0.8, rotate: -30 }}
-            animate={done ? { opacity: 1, scale: 1, rotate: 0 } : undefined}
-            transition={{ duration: 1, delay: 0.75, ease }}
+            className="mt-9 flex flex-wrap items-center gap-3 sm:gap-4"
+            initial={{ opacity: 0, y: 16 }}
+            animate={done ? { opacity: 1, y: 0 } : undefined}
+            transition={{ duration: 0.9, delay: 0.7, ease }}
           >
-            <ProjectsBadge />
+            <TransitionLink
+              href="/contact"
+              className="group inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-medium text-white shadow-[0_10px_30px_-10px_var(--glow)] transition-transform hover:scale-[1.03]"
+            >
+              Get in touch
+              <LuArrowRight className="transition-transform group-hover:translate-x-1" aria-hidden />
+            </TransitionLink>
+            <motion.div
+              className="ml-1 sm:ml-3"
+              initial={{ opacity: 0, scale: 0.8, rotate: -30 }}
+              animate={done ? { opacity: 1, scale: 1, rotate: 0 } : undefined}
+              transition={{ duration: 1, delay: 0.85, ease }}
+            >
+              <ProjectsBadge className="h-24 w-24 sm:h-32 sm:w-32" />
+            </motion.div>
           </motion.div>
         </motion.div>
 
@@ -104,17 +154,15 @@ export function Hero() {
               <Rings />
             </div>
           </motion.div>
-          <motion.img
-            src={asset("/images/hero-portrait.webp")}
-            alt={`Illustrated portrait of ${profile.name}`}
-            width={1024}
-            height={982}
+          <motion.div
             style={{ y: portraitY }}
-            className="portrait-mask relative z-[1] h-auto max-h-[62svh] w-auto max-w-full object-contain object-bottom drop-shadow-[0_30px_60px_rgba(0,0,0,.35)] sm:max-h-[70svh] lg:max-h-[86svh]"
+            className="relative z-[1]"
             initial={{ opacity: 0, scale: 1.08, filter: "blur(12px)" }}
-            animate={done ? { opacity: 1, scale: 1, filter: "blur(0px)" } : undefined}
+            animate={done ? { opacity: 1, scale: 1, filter: "blur(0px)", transitionEnd: { filter: "none" } } : undefined}
             transition={{ duration: 1.3, ease }}
-          />
+          >
+            <HeroPortrait start={done} />
+          </motion.div>
         </div>
       </div>
     </section>

@@ -17,10 +17,10 @@ const scallop = (() => {
 })();
 
 /** Circular "My projects" seal with text that slowly turns. */
-export function ProjectsBadge() {
+export function ProjectsBadge({ className = "h-28 w-28 sm:h-40 sm:w-40" }: { className?: string }) {
   return (
     <Magnetic strength={0.25}>
-      <TransitionLink href="/projects" aria-label="See my projects" className="group relative block h-28 w-28 sm:h-40 sm:w-40">
+      <TransitionLink href="/projects" aria-label="See my projects" className={`group relative block ${className}`}>
         <svg viewBox="0 0 160 160" className="absolute inset-0 h-full w-full text-ink/70 transition-colors group-hover:text-accent" aria-hidden>
           <path d={scallop} fill="none" stroke="currentColor" strokeWidth="1" />
           <g className="spin-slow" style={{ transformOrigin: "80px 80px" }}>

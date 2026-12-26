@@ -155,15 +155,6 @@ html.lenis body {
   animation: spin-slow 40s linear infinite reverse;
 }
 
-/* Terminal caret */
-@keyframes caret-blink {
-  0%, 49% { opacity: 1; }
-  50%, 100% { opacity: 0; }
-}
-.caret-blink {
-  animation: caret-blink 1s step-end infinite;
-}
-
 /* Roaming bug: legs step while it walks, wings beat while it flies */
 .bug-legs-b,
 .bug-wings {
@@ -192,7 +183,283 @@ html.lenis body {
   to { transform: scaleY(0.3); }
 }
 
+/* Facts card as a soap bubble: glassy fill, a shine, and a slowly turning iridescent rim */
+@property --bubble-turn {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.bubble {
+  border-radius: 2.25rem;
+  background:
+    radial-gradient(120% 70% at 18% 0%, rgb(255 255 255 / 0.55), transparent 55%),
+    radial-gradient(90% 60% at 100% 100%, rgb(227 38 58 / 0.07), transparent 60%),
+    color-mix(in srgb, var(--bg-2) 84%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.7),
+    inset 0 0 40px rgb(255 255 255 / 0.25),
+    0 24px 60px -24px rgb(23 19 46 / 0.28);
+  backdrop-filter: blur(14px) saturate(1.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  animation: bubble-wobble 9s ease-in-out infinite;
+}
+.bubble::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(from var(--bubble-turn), #ff7ab6, #ffd36e, #7cf2c9, #6cc6ff, #b18cff, #ff7ab6);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  -webkit-mask-composite: xor;
+  opacity: 0.75;
+  pointer-events: none;
+  animation: bubble-turn 12s linear infinite;
+}
+/* Specular highlights: a curved glint top-left, a small one bottom-right */
+.bubble::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(28% 10% at 22% 5%, rgb(255 255 255 / 0.85), transparent 70%),
+    radial-gradient(5% 3% at 90% 95%, rgb(255 255 255 / 0.7), transparent 70%);
+  pointer-events: none;
+}
+[data-theme="dark"] .bubble {
+  background:
+    radial-gradient(120% 70% at 18% 0%, rgb(255 255 255 / 0.1), transparent 55%),
+    radial-gradient(90% 60% at 100% 100%, rgb(255 59 63 / 0.12), transparent 60%),
+    color-mix(in srgb, var(--bg-2) 80%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    inset 0 0 40px rgb(180 160 255 / 0.08),
+    0 24px 60px -24px rgb(0 0 0 / 0.6);
+}
+[data-theme="dark"] .bubble::after {
+  opacity: 0.35;
+}
+@keyframes bubble-turn {
+  to {
+    --bubble-turn: 360deg;
+  }
+}
+@keyframes bubble-wobble {
+  0%, 100% { border-radius: 2.25rem 2.5rem 2.25rem 2.6rem; transform: scale(1); }
+  50% { border-radius: 2.6rem 2.25rem 2.5rem 2.25rem; transform: scale(1.006); }
+}
+
+/* Small bubbles holding the stack icons around the facts card */
+.bubble-chip {
+  background:
+    radial-gradient(60% 45% at 32% 22%, rgb(255 255 255 / 0.9), transparent 70%),
+    color-mix(in srgb, var(--bg-2) 70%, transparent);
+  border: 1px solid rgb(255 255 255 / 0.6);
+  box-shadow:
+    inset 0 0 10px rgb(255 255 255 / 0.35),
+    0 8px 20px -10px rgb(23 19 46 / 0.35);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: chip-float 6s ease-in-out infinite;
+}
+[data-theme="dark"] .bubble-chip {
+  background:
+    radial-gradient(60% 45% at 32% 22%, rgb(255 255 255 / 0.22), transparent 70%),
+    color-mix(in srgb, var(--bg-2) 70%, transparent);
+  border-color: rgb(255 255 255 / 0.14);
+}
+@keyframes chip-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+/* FAQ illustration: letter colours per theme, floating marks, a blink and a peeking bug */
+.faq-art {
+  --faq-face: #f1eef8;
+  --faq-side: #bab1d4;
+  --faq-edge: rgb(23 19 46 / 0.1);
+}
+[data-theme="dark"] .faq-art {
+  --faq-face: #322b60;
+  --faq-side: #1b1739;
+  --faq-edge: rgb(255 255 255 / 0.08);
+}
+.faq-art .faq-float,
+.faq-art .faq-twinkle,
+.faq-art .faq-blink,
+.faq-art .faq-peek,
+.faq-art .faq-think {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.faq-float {
+  animation: faq-float 5s ease-in-out infinite;
+}
+.faq-twinkle {
+  animation: faq-twinkle 3s ease-in-out infinite;
+}
+.faq-blink {
+  animation: faq-blink 4.5s infinite;
+}
+.faq-think {
+  transform-origin: 50% 100% !important;
+  animation: faq-think 6s ease-in-out infinite;
+}
+.faq-peek {
+  animation: faq-peek 7s ease-in-out infinite;
+}
+@keyframes faq-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+@keyframes faq-twinkle {
+  0%, 100% { transform: scale(0.6); opacity: 0.4; }
+  50% { transform: scale(1); opacity: 1; }
+}
+@keyframes faq-blink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  97% { transform: scaleY(0.1); }
+}
+@keyframes faq-think {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-3deg); }
+}
+@keyframes faq-peek {
+  0%, 30%, 100% { transform: translateY(12px); }
+  40%, 85% { transform: translateY(0); }
+}
+
+/* Skills band: dot texture fading in from the right, ribbons that breathe */
+.skills-dots {
+  background-image: radial-gradient(rgb(255 255 255 / 0.13) 1px, transparent 1.6px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(105deg, transparent 15%, #000 70%);
+}
+.ribbon-drift {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: ribbon-drift 14s ease-in-out infinite;
+}
+@keyframes ribbon-drift {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  50% { transform: translate(14px, -10px) rotate(1.2deg); }
+}
+
+/* GitHub and LinkedIn cards: a spinning gradient ring, a pulse, and a shine on hover */
+.profile-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2.5px;
+  background: var(--ring);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  -webkit-mask-composite: xor;
+  animation: bubble-turn 3.5s linear infinite;
+}
+.profile-ping {
+  background: var(--ring);
+  opacity: 0;
+  animation: profile-ping 2.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+.profile-card:nth-child(2) .profile-ping {
+  animation-delay: 1.4s;
+}
+@keyframes profile-ping {
+  0% { transform: scale(0.9); opacity: 0.45; }
+  80%, 100% { transform: scale(1.5); opacity: 0; }
+}
+.profile-shine {
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.14) 50%, transparent 65%);
+  transform: translateX(-120%);
+}
+.profile-card:hover .profile-shine {
+  transition: transform 0.9s ease;
+  transform: translateX(120%);
+}
+
+/* Tech strip behind the project cards: two copies of the row, so sliding by half loops seamlessly */
+.tech-marquee {
+  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+}
+.tech-marquee-track {
+  animation: marquee-left 70s linear infinite;
+}
+@keyframes marquee-left {
+  to { transform: translateX(-50%); }
+}
+
+/* Logo bar under the selected work: drifts left to right, pauses on hover */
+.client-marquee {
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.client-marquee-track {
+  animation: marquee-right 45s linear infinite;
+}
+.client-marquee:hover .client-marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee-right {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+
+/* "Help me kill the bugs!" bubble: floats, the bug inside bobs, the button it points at pulses */
+.nudge-float {
+  animation: nudge-float 3.2s ease-in-out infinite;
+}
+@keyframes nudge-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.nudge-bug {
+  animation: nudge-bug 0.9s ease-in-out infinite;
+}
+@keyframes nudge-bug {
+  0%, 100% { transform: translateX(-2px) rotate(-3deg); }
+  50% { transform: translateX(2px) rotate(3deg); }
+}
+.nudge-ring {
+  animation: nudge-ring 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes nudge-ring {
+  0% { box-shadow: 0 0 0 0 rgb(227 38 58 / 0.55); }
+  70%, 100% { box-shadow: 0 0 0 12px rgb(227 38 58 / 0); }
+}
+
 /* Gentle sway for the waving avatar */
+/* Hero greeting: the hand waves, rests a while, waves again; motion lines flash with each wave */
+.hand-wave {
+  transform-origin: 50% 90%;
+  animation: hand-wave 4.5s ease-in-out 1.2s infinite;
+}
+@keyframes hand-wave {
+  0%, 40%, 100% { transform: rotate(0deg); }
+  6%, 18% { transform: rotate(18deg); }
+  12%, 24% { transform: rotate(-10deg); }
+  30% { transform: rotate(8deg); }
+}
+.hand-lines {
+  opacity: 0;
+  animation: hand-lines 4.5s ease-in-out 1.2s infinite;
+}
+@keyframes hand-lines {
+  0%, 40%, 100% { opacity: 0; transform: translate(-2px, 2px); }
+  8%, 28% { opacity: 1; transform: translate(0, 0); }
+}
+
+/* Terminal caret */
+@keyframes caret-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.caret-blink {
+  animation: caret-blink 1s step-end infinite;
+}
+
 @keyframes wave {
   0%, 60%, 100% { transform: rotate(0deg); }
   15%, 45% { transform: rotate(4deg); }

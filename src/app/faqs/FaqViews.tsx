@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useLenis } from "lenis/react";
 import { LuList, LuSquareTerminal, LuX } from "react-icons/lu";
 import { useIntro } from "@/components/providers/IntroProvider";
-import { FaqList } from "./FaqList";
+import { FaqSection } from "./FaqSection";
 import { FaqTerminal } from "./FaqTerminal";
 
 type View = "normal" | "terminal";
@@ -69,7 +69,7 @@ export function FaqViews() {
           exit={{ opacity: 0, y: -10 }}
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
         >
-          {view === "terminal" ? <FaqTerminal autoFocus={picked} /> : <FaqList />}
+          {view === "terminal" ? <FaqTerminal autoFocus={picked} /> : <FaqSection />}
         </motion.div>
       </AnimatePresence>
 
