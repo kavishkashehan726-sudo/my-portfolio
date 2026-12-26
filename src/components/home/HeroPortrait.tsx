@@ -12,6 +12,10 @@ const AvatarScene = dynamic(() => import("./AvatarScene"), { ssr: false });
 const TAP_PX = 8;
 const TAP_SMILE_MS = 2200;
 const KEY_TURN = 0.35;
+/** Eye position inside the canvas layer, as a share of its width and height. */
+const EYES_AT = { x: 0.5, y: 0.425 };
+/** Cursor distance (px) at which the gaze has done most of its travel. */
+const LOOK_REACH = 320;
 
 /** Any failure in the 3D view (no WebGL, model missing, lost context) falls back to the still picture. */
 class Quiet extends Component<{ children: ReactNode; onFail: () => void }, { failed: boolean }> {
@@ -38,12 +42,13 @@ function hasWebGL() {
 }
 
 /**
- * The hero portrait: a 3D avatar that turns when dragged and smiles on hover or tap.
+ * The hero portrait: a 3D avatar that watches the cursor, turns when dragged and smiles on hover or tap.
  * It loads behind the intro, which waits for it. Without WebGL or the model, a still of the avatar shows instead.
  */
 export function HeroPortrait({ start }: { start: boolean }) {
   const [status, setStatus] = useState<"idle" | "loading" | "ready" | "still">("idle");
-  const controls = useRef<AvatarControls>({ yaw: 0, pitch: 0, dragging: false, smiling: false, entered: false, wake: () => {} });
+  const controls = useRef<AvatarControls>({ yaw: 0, pitch: 0, dragging: false, smiling: false, look: { x: 0, y: 0 }, entered: false, wake: () => {}, redraw: () => {} });
+  const stage = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: number; x: number; y: number; travel: number } | null>(null);
   const tapTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const settle = useRef(() => {});
@@ -64,6 +69,29 @@ export function HeroPortrait({ start }: { start: boolean }) {
     controls.current.wake();
   }, [start]);
   useEffect(() => () => clearTimeout(tapTimer.current), []);
+
+  // The avatar watches the cursor anywhere on the page, for as long as it is in view.
+  useEffect(() => {
+    if (!live) return;
+    const look = (x: number, y: number) => {
+      controls.current.look = { x, y };
+      controls.current.redraw();
+    };
+    const follow = (e: PointerEvent) => {
+      const box = stage.current?.getBoundingClientRect();
+      if (e.pointerType === "touch" || !box || box.bottom < 0) return;
+      const x = (e.clientX - box.left - box.width * EYES_AT.x) / LOOK_REACH;
+      const y = (box.top + box.height * EYES_AT.y - e.clientY) / LOOK_REACH;
+      look(x / Math.hypot(1, x), y / Math.hypot(1, y));
+    };
+    const forward = () => look(0, 0);
+    window.addEventListener("pointermove", follow, { passive: true });
+    document.documentElement.addEventListener("pointerleave", forward);
+    return () => {
+      window.removeEventListener("pointermove", follow);
+      document.documentElement.removeEventListener("pointerleave", forward);
+    };
+  }, [live]);
 
   const ready = useCallback(() => setStatus("ready"), []);
   const fail = useCallback(() => setStatus("still"), []);
@@ -137,6 +165,7 @@ export function HeroPortrait({ start }: { start: boolean }) {
         className="h-auto max-h-[62svh] w-auto max-w-full sm:max-h-[70svh] lg:max-h-[86svh]"
       />
       <div
+        ref={stage}
         className={`portrait-mask pointer-events-none absolute -inset-x-[7%] -top-[14%] bottom-0 transition-opacity duration-700 ${live || status === "still" ? "" : "opacity-0"}`}
       >
         {status === "still" ? (

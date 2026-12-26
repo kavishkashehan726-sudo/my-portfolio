@@ -2,11 +2,12 @@
 
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, type RefObject } from "react";
-import { MathUtils, NeutralToneMapping, PMREMGenerator, type Group, type Mesh, type MeshStandardMaterial } from "three";
+import { MathUtils, NeutralToneMapping, PMREMGenerator, type Group } from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { asset } from "@/lib/asset";
+import { createUniforms, setUpAvatar } from "./avatarShaders";
 
 const MODEL = asset("/models/hero-avatar.glb");
 /** Seconds without input before the avatar turns back to face the visitor. */
@@ -16,6 +17,13 @@ const HALF_HEIGHT = 0.5;
 const EYE_LINE = 0.49;
 /** The avatar starts half turned away and swings round once the intro hands over. */
 const ENTRY_YAW = -0.55;
+/** How far the cursor turns the head (a little) and the eyeballs (a lot), in radians. */
+const HEAD_YAW = 0.17;
+const HEAD_PITCH = 0.09;
+const EYE_YAW = 0.52;
+const EYE_PITCH = 0.27;
+
+const CENTRE = { x: 0, y: 0 };
 
 /** Shared with the wrapper, which writes the input; the scene reads it every frame. */
 export type AvatarControls = {
@@ -23,10 +31,14 @@ export type AvatarControls = {
   pitch: number;
   dragging: boolean;
   smiling: boolean;
+  /** Where the cursor is, seen from the eyes: right and up, each -1..1. */
+  look: { x: number; y: number };
   /** False while the intro still covers the page. */
   entered: boolean;
   /** Restarts the on-demand render loop after an input change. */
   wake: () => void;
+  /** Same, without counting as input: following the cursor must not stop a turned avatar from facing forward again. */
+  redraw: () => void;
 };
 
 type SceneProps = { controls: RefObject<AvatarControls>; onReady: () => void };
@@ -40,31 +52,8 @@ function Avatar({ controls, onReady }: SceneProps) {
   const shown = useRef(false);
   const calm = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
 
-  const uSmile = useRef({ value: 0 });
-
-  const meshes = useMemo(() => {
-    const paint = uSmile.current;
-    const meshes: Mesh[] = [];
-    scene.traverse((o) => {
-      const mesh = o as Mesh;
-      if (!mesh.isMesh) return;
-      meshes.push(mesh);
-      const material = mesh.material as MeshStandardMaterial;
-      if (!material.emissiveMap) return;
-      // The mouth's emissive slot carries the open smile; paint it over the skin instead of adding light.
-      material.onBeforeCompile = (shader) => {
-        shader.uniforms.uSmile = paint;
-        shader.fragmentShader =
-          "uniform float uSmile;\n" +
-          shader.fragmentShader.replace(
-            "#include <emissivemap_fragment>",
-            "vec4 smileTexel = texture2D(emissiveMap, vEmissiveMapUv);\n" +
-              "diffuseColor.rgb = mix(diffuseColor.rgb, smileTexel.rgb, smileTexel.a * uSmile);",
-          );
-      };
-    });
-    return meshes;
-  }, [scene]);
+  const uniforms = useMemo(createUniforms, []);
+  const meshes = useMemo(() => setUpAvatar(scene, uniforms), [scene, uniforms]);
 
   useEffect(() => {
     const c = controls.current;
@@ -72,9 +61,11 @@ function Avatar({ controls, onReady }: SceneProps) {
       idle.current = 0;
       invalidate();
     };
+    c.redraw = invalidate;
     invalidate();
     return () => {
       c.wake = () => {};
+      c.redraw = () => {};
     };
   }, [controls, invalidate]);
 
@@ -98,9 +89,26 @@ function Avatar({ controls, onReady }: SceneProps) {
     const target = c.smiling ? 1 : 0;
     smile.current = MathUtils.damp(smile.current, target, calm ? 1000 : 11, dt);
     if (Math.abs(smile.current - target) < 0.002) smile.current = target;
-    uSmile.current.value = MathUtils.smoothstep(smile.current, 0.2, 0.7);
+    uniforms.uSmile.value = MathUtils.smoothstep(smile.current, 0.2, 0.7);
     for (const m of meshes) if (m.morphTargetInfluences) m.morphTargetInfluences[0] = smile.current;
     g.rotation.z = calm ? 0 : smile.current * -0.035;
+
+    // Head and eyes follow the cursor. The eyes also make up for the body's turn, so they stay on their target.
+    const look = c.entered && !calm ? c.look : CENTRE;
+    const head = uniforms.uHead.value;
+    const gaze = uniforms.uGaze.value;
+    const headYaw = look.x * HEAD_YAW;
+    const headPitch = -look.y * HEAD_PITCH;
+    head.x = MathUtils.damp(head.x, headYaw, 4.5, dt);
+    head.y = MathUtils.damp(head.y, headPitch, 4.5, dt);
+    const away = calm ? 0 : Math.atan2(Math.sin(g.rotation.y), Math.cos(g.rotation.y));
+    const gazeX = MathUtils.clamp(look.x * EYE_YAW - away, -EYE_YAW, EYE_YAW);
+    const gazeY = MathUtils.clamp(look.y * EYE_PITCH + g.rotation.x, -EYE_PITCH, EYE_PITCH);
+    gaze.x = MathUtils.damp(gaze.x, gazeX, 14, dt);
+    gaze.y = MathUtils.damp(gaze.y, gazeY, 14, dt);
+    const following =
+      Math.abs(head.x - headYaw) + Math.abs(head.y - headPitch) + Math.abs(gaze.x - gazeX) + Math.abs(gaze.y - gazeY) >
+      0.001;
 
     if (!shown.current) {
       shown.current = true;
@@ -110,7 +118,7 @@ function Avatar({ controls, onReady }: SceneProps) {
 
     const turned = Math.abs(c.yaw) > 0.001 || Math.abs(c.pitch) > 0.001;
     const moving = Math.abs(g.rotation.y - yaw) + Math.abs(g.rotation.x - c.pitch) > 0.0005;
-    if (moving || smile.current !== target || (turned && !c.dragging)) invalidate();
+    if (moving || following || smile.current !== target || (turned && !c.dragging)) invalidate();
   });
 
   return (
