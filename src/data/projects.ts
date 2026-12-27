@@ -147,20 +147,6 @@ export const projects: Project[] = [
     live: "https://thambapanniitsolutions.lk",
   },
   {
-    slug: "edu-orbit-lms",
-    title: "EduOrbit",
-    summary:
-      "Your whole student life in one place — a study planner, Pomodoro timer, GPA calculator, Vue 3 forum and wellness tracker behind one dashboard.",
-    highlights: ["No build step", "Vue 3 forum", "GPA calculator & Pomodoro timer"],
-    stack: ["HTML", "CSS", "JavaScript", "Vue 3"],
-    kind: "open-source",
-    category: "Education",
-    repo: "https://github.com/kavishkashehan726-sudo/edu-orbit-lms",
-    live: "https://kavishkashehan726-sudo.github.io/edu-orbit-lms/",
-    image: "/images/projects/edu-orbit.webp",
-    featured: true,
-  },
-  {
     slug: "vyona-villa",
     title: "VYONA Villa",
     client: "Boutique villa · Weligama",
@@ -171,6 +157,21 @@ export const projects: Project[] = [
     kind: "open-source",
     category: "Web",
     repo: "https://github.com/kavishkashehan726-sudo/vyona-villa",
+    featured: true,
+  },
+  {
+    slug: "edu-orbit-lms",
+    title: "EduOrbit",
+    client: "First year · OUSL",
+    summary:
+      "My first university project. It puts student life in one place: a study planner, Pomodoro timer, GPA calculator, Vue 3 forum and wellness tracker behind one dashboard.",
+    highlights: ["No build step", "Vue 3 forum", "GPA calculator & Pomodoro timer"],
+    stack: ["HTML", "CSS", "JavaScript", "Vue 3"],
+    kind: "university",
+    category: "Education",
+    repo: "https://github.com/kavishkashehan726-sudo/edu-orbit-lms",
+    live: "https://kavishkashehan726-sudo.github.io/edu-orbit-lms/",
+    image: "/images/projects/edu-orbit.webp",
     featured: true,
   },
   {
