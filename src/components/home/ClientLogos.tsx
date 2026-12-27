@@ -2,6 +2,9 @@ import { clients } from "@/data/clients";
 import { asset } from "@/lib/asset";
 import { Reveal } from "@/components/ui/Reveal";
 
+/** Scroll time per logo, so the bar keeps the same speed however many logos it holds. */
+const SECONDS_PER_LOGO = 3.75;
+
 /**
  * A full-width bar of logos from products in daily use, drifting left to right.
  * The row repeats until it's wide enough to loop without a gap, then shows twice.
@@ -27,7 +30,7 @@ export function ClientLogos() {
     <Reveal className="mt-20 sm:mt-24">
       <p className="text-center font-mono text-xs uppercase tracking-[0.2em] text-ink-2">In daily use at</p>
       <div className="client-marquee relative left-1/2 mt-6 w-screen -translate-x-1/2 overflow-hidden border-y border-line bg-ink/[0.02] py-6">
-        <ul className="client-marquee-track flex w-max">
+        <ul className="client-marquee-track flex w-max" style={{ animationDuration: `${row.length * SECONDS_PER_LOGO}s` }}>
           {tiles(false)}
           {tiles(true)}
         </ul>
