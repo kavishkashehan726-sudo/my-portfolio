@@ -11,6 +11,7 @@ const filters: { value: Filter; label: string }[] = [
   { value: "all", label: "All" },
   { value: "client", label: "Client work" },
   { value: "open-source", label: "Open source" },
+  { value: "university", label: "University" },
   { value: "SaaS", label: "SaaS" },
   { value: "POS & ERP", label: "POS & ERP" },
   { value: "Business tools", label: "Business tools" },

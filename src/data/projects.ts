@@ -5,8 +5,8 @@ export type Project = {
   summary: string;
   highlights: string[];
   stack: string[];
-  kind: "client" | "open-source";
-  category: "SaaS" | "POS & ERP" | "Education" | "Web" | "Business tools" | "AI";
+  kind: "client" | "open-source" | "university";
+  category: "SaaS" | "POS & ERP" | "Education" | "Web" | "Mobile" | "Business tools" | "AI";
   repo?: string;
   live?: string;
   image?: string;
@@ -172,5 +172,31 @@ export const projects: Project[] = [
     category: "Web",
     repo: "https://github.com/kavishkashehan726-sudo/vyona-villa",
     featured: true,
+  },
+  {
+    slug: "loop",
+    title: "Loop",
+    client: "EEI3269 · OUSL",
+    summary:
+      "A waste management and recycling app for Sri Lankan households, kept simple enough for every generation at home. It's a working interface with sample data.",
+    highlights: ["Next pickup at the top of the home screen", "Colour-coded waste types", "Wireframed in Balsamiq, designed in Figma"],
+    stack: ["React Native", "Expo", "TypeScript"],
+    kind: "university",
+    category: "Mobile",
+    repo: "https://github.com/kavishkashehan726-sudo/loop",
+    image: "/images/projects/loop.webp",
+  },
+  {
+    slug: "dwello",
+    title: "Dwello",
+    client: "EEI3347 · OUSL",
+    summary:
+      "A real estate listing website where members post houses and land for sale, browse what others have posted, and manage their own listings.",
+    highlights: ["Hand-written login and registration", "Only the owner can edit or delete a listing", "Photo uploads and form validation"],
+    stack: ["Laravel", "PHP", "MySQL", "Bootstrap"],
+    kind: "university",
+    category: "Web",
+    repo: "https://github.com/kavishkashehan726-sudo/dwello",
+    image: "/images/projects/dwello.webp",
   },
 ];

@@ -12,7 +12,7 @@ export default function ProjectsPage() {
     <>
       <PageHeader eyebrow="Projects" title={<>Work that runs <span className="text-accent">real businesses</span>.</>}>
         Most of this is client work in private repositories, so there&rsquo;s no code to link. Each card says what the system does
-        and what it&rsquo;s built with. The open-source projects link to their code and live demos.
+        and what it&rsquo;s built with. The open-source and university projects link to their code.
       </PageHeader>
       <ProjectGrid />
     </>

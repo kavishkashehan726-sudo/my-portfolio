@@ -67,8 +67,10 @@ export function ProjectCard({ project, index = 0 }: { project: Project; index?: 
               <LuLock size={11} aria-hidden /> Client work · private
             </span>
           ) : (
-            project.kind === "open-source" && (
-              <span className="shrink-0 rounded-full bg-accent/12 px-2.5 py-1 text-[11px] text-accent">Open source</span>
+            project.kind !== "client" && (
+              <span className="shrink-0 rounded-full bg-accent/12 px-2.5 py-1 text-[11px] text-accent">
+                {project.kind === "university" ? "University project" : "Open source"}
+              </span>
             )
           )}
         </div>
