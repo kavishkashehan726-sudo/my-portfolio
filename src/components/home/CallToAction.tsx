@@ -9,7 +9,7 @@ export function CallToAction() {
   return (
     <section className="relative mx-auto max-w-[1400px] px-5 pb-28 pt-10 sm:px-10 lg:pl-16 lg:pr-28">
       {/* Sits on the card's top edge, arm resting on it */}
-      <AsciiPortrait label={`Portrait of ${profile.name} drawn in text characters`} className="mx-auto w-[92%] max-w-[560px]" />
+      <AsciiPortrait label={`Portrait of ${profile.name} drawn in text characters`} className="mx-auto w-full max-w-[665px]" />
       <Reveal>
         <div className="relative overflow-hidden rounded-[2rem] border border-line bg-[#0c0a1c] px-6 py-16 text-center text-white sm:px-12 sm:py-24">
           <div aria-hidden className="nebula absolute left-1/2 top-full h-[160%] w-[90%] -translate-x-1/2 -translate-y-1/2 opacity-80" />
