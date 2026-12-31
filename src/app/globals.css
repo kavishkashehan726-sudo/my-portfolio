@@ -407,6 +407,18 @@ html.lenis body {
   to { transform: translateX(0); }
 }
 
+/* Text portrait on the call-to-action card: prints top to bottom, one row per step */
+.ascii-portrait {
+  font: 500 20px var(--font-jetbrains), ui-monospace, monospace;
+  font-variant-ligatures: none;
+  white-space: pre;
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 1.8s steps(52);
+}
+.ascii-portrait[data-printed="true"] {
+  clip-path: inset(0);
+}
+
 /* "Help me kill the bugs!" bubble: floats, the bug inside bobs, the button it points at pulses */
 .nudge-float {
   animation: nudge-float 3.2s ease-in-out infinite;
