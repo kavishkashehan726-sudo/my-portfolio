@@ -3,9 +3,9 @@
 import { useInView } from "motion/react";
 import { useEffect, useRef } from "react";
 import { PORTRAIT_COLS, PORTRAIT_ROWS, portraitGlow, portraitInk } from "@/data/portrait";
-import { attachLens, BASELINE, CELL_H, CELL_W } from "./asciiLens";
+import { attachScatter, BASELINE, CELL_H, CELL_W } from "./asciiScatter";
 
-/** The line-by-line print in globals.css takes 1.8 s; the magnifier waits for it. */
+/** The line-by-line print in globals.css takes 1.8 s; the hover effect waits for it. */
 const PRINT_MS = 1900;
 
 function Rows({ rows, className }: { rows: string[]; className: string }) {
@@ -29,7 +29,7 @@ function Rows({ rows, className }: { rows: string[]; className: string }) {
  * Portrait made of text, printed line by line the first time it scrolls into view.
  * Light pages need the dark parts dense and dark pages the bright parts, so each theme has its own set.
  * It is an SVG so the tiny characters scale with the box and ignore the browser's minimum font size.
- * Under the mouse the characters are magnified (asciiLens.ts).
+ * Under the mouse the characters scatter, then gather again (asciiScatter.ts).
  */
 export function AsciiPortrait({ label, className = "" }: { label: string; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -42,13 +42,7 @@ export function AsciiPortrait({ label, className = "" }: { label: string; classN
     let detach: (() => void) | undefined;
     const timer = setTimeout(() => {
       if (!ref.current || !svg.current || !canvas.current) return;
-      detach = attachLens({
-        box: ref.current,
-        svg: svg.current,
-        canvas: canvas.current,
-        cols: PORTRAIT_COLS,
-        getRows: () => (document.documentElement.dataset.theme === "dark" ? portraitGlow : portraitInk),
-      });
+      detach = attachScatter({ box: ref.current, svg: svg.current, canvas: canvas.current, cols: PORTRAIT_COLS });
     }, PRINT_MS);
     return () => {
       clearTimeout(timer);
@@ -68,7 +62,7 @@ export function AsciiPortrait({ label, className = "" }: { label: string; classN
         <Rows rows={portraitInk} className="dark:hidden" />
         <Rows rows={portraitGlow} className="hidden dark:block" />
       </svg>
-      <canvas ref={canvas} hidden aria-hidden className="pointer-events-none absolute left-0 top-0 max-w-none" />
+      <canvas ref={canvas} hidden aria-hidden className="pointer-events-none absolute max-w-none" />
     </div>
   );
 }
